@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="SMC Builder"/>
+<meta name="theme-color" content="#0d0f14"/>
+<title>SMC 30-Day Builder</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Sora:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d0f14;--bg2:#13161e;--bg3:#1a1e2a;--border:#252a38;
+  --accent:#00e5a0;--accent2:#7c6df0;--accent3:#f0a340;
+  --text:#e8eaf2;--muted:#5a6080;--danger:#e05c5c;--info:#4db8ff;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{height:100%;height:-webkit-fill-available;}
+body{
+  min-height:100vh;
+  min-height:-webkit-fill-available;
+  background:var(--bg);color:var(--text);
+  font-family:'Sora',sans-serif;font-size:15px;
+  display:-webkit-flex;display:flex;
+  -webkit-flex-direction:column;flex-direction:column;
+}
+a{color:inherit;text-decoration:none;}
+
+/* ── TOP HEADER ── */
+.header{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding-top:calc(14px + env(safe-area-inset-top));
+  padding-bottom:12px;
+  padding-left:18px;
+  padding-right:18px;
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:space-between;justify-content:space-between;
+  position:-webkit-sticky;position:sticky;top:0;z-index:200;
+  -webkit-flex-shrink:0;flex-shrink:0;
+}
+.app-title{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;}
+.app-sub{font-size:10px;color:var(--muted);margin-top:1px;font-family:'IBM Plex Mono',monospace;}
+.overall-wrap{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:flex-end;align-items:flex-end;gap:3px;}
+.overall-pct{font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:600;color:var(--accent);}
+.overall-bar-wrap{width:80px;height:3px;background:var(--border);border-radius:2px;}
+.overall-bar-fill{height:3px;border-radius:2px;background:var(--accent);-webkit-transition:width .4s;transition:width .4s;}
+
+/* ── SCREEN STACK ── */
+.screens{
+  -webkit-flex:1;flex:1;
+  position:relative;
+  overflow:hidden;
+}
+.screen{
+  position:absolute;
+  top:0;left:0;right:0;bottom:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  -webkit-transform:translateX(100%);transform:translateX(100%);
+  -webkit-transition:-webkit-transform .28s cubic-bezier(.4,0,.2,1);
+  transition:transform .28s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+}
+.screen.active{-webkit-transform:translateX(0);transform:translateX(0);pointer-events:auto;}
+.screen.behind{-webkit-transform:translateX(-100%);transform:translateX(-100%);pointer-events:none;}
+
+/* ── PHASE SELECTOR ── */
+.home-greeting{padding:20px 18px 6px;}
+.home-greeting-title{font-size:20px;font-weight:700;color:var(--text);line-height:1.2;}
+.home-greeting-sub{font-size:12px;color:var(--muted);margin-top:4px;font-family:'IBM Plex Mono',monospace;}
+.phase-cards{padding:14px 18px;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:10px;}
+.phase-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  padding:16px;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;gap:14px;
+  cursor:pointer;-webkit-transition:background .15s;transition:background .15s;
+  -webkit-user-select:none;user-select:none;
+}
+.phase-card:active{background:var(--bg3);}
+.phase-card-dot{width:10px;height:10px;border-radius:50%;-webkit-flex-shrink:0;flex-shrink:0;}
+.phase-card-body{-webkit-flex:1;flex:1;min-width:0;}
+.phase-card-name{font-size:15px;font-weight:600;color:var(--text);}
+.phase-card-sub{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+.phase-card-right{display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:flex-end;align-items:flex-end;gap:4px;}
+.phase-card-pct{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
+.phase-card-bar-wrap{width:48px;height:3px;background:var(--border);border-radius:2px;}
+.phase-card-bar-fill{height:3px;border-radius:2px;-webkit-transition:width .3s;transition:width .3s;}
+.phase-card-arrow{color:var(--muted);font-size:16px;margin-left:4px;}
+
+/* ── DAY LIST ── */
+#screen-days{}
+.back-bar{
+  position:-webkit-sticky;position:sticky;top:0;z-index:50;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px 18px;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;gap:10px;cursor:pointer;
+}
+.back-arrow{font-size:22px;color:var(--accent);line-height:1;}
+.back-title{font-size:14px;font-weight:600;color:var(--text);}
+.back-phase-tag{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;}
+.day-list{padding:10px 18px 20px;}
+.day-row{
+  background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:14px 16px;margin-bottom:8px;
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;gap:12px;
+  cursor:pointer;-webkit-transition:background .15s;transition:background .15s;
+}
+.day-row:active{background:var(--bg3);}
+.day-row-num{font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:600;color:var(--muted);min-width:32px;}
+.day-row-body{-webkit-flex:1;flex:1;min-width:0;}
+.day-row-title{font-size:13px;font-weight:600;color:var(--text);line-height:1.3;}
+.day-row-prog{font-size:11px;color:var(--muted);margin-top:2px;font-family:'IBM Plex Mono',monospace;}
+.day-row-dot{width:8px;height:8px;border-radius:50%;-webkit-flex-shrink:0;flex-shrink:0;}
+.dot-none{background:var(--border);}
+.dot-partial{background:var(--accent3);}
+.dot-complete{background:var(--accent);}
+.day-row-arrow{color:var(--muted);font-size:18px;line-height:1;}
+
+/* ── DAY DETAIL ── */
+#screen-detail{}
+.detail-back-bar{
+  position:-webkit-sticky;position:sticky;top:0;z-index:50;
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px 18px;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;gap:10px;
+}
+.detail-back-btn{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:6px;cursor:pointer;}
+.detail-back-arrow{font-size:22px;color:var(--accent);line-height:1;}
+.detail-back-label{font-size:13px;color:var(--accent);}
+.detail-prog-wrap{margin-left:auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;}
+.detail-prog-num{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;}
+.detail-prog-bar-wrap{width:44px;height:3px;background:var(--border);border-radius:2px;}
+.detail-prog-bar-fill{height:3px;border-radius:2px;-webkit-transition:width .3s;transition:width .3s;}
+
+.detail-header{padding:18px 18px 12px;border-bottom:1px solid var(--border);}
+.detail-day-label{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px;}
+.detail-title{font-size:19px;font-weight:700;color:var(--text);line-height:1.25;}
+.detail-badge{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:3px;font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+
+.section{padding:16px 18px 4px;}
+.sec-hdr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:7px;margin-bottom:8px;}
+.sec-icon{width:22px;height:22px;border-radius:5px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:12px;-webkit-flex-shrink:0;flex-shrink:0;}
+.sec-title{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.sec-line{-webkit-flex:1;flex:1;height:1px;background:var(--border);}
+
+/* TASK ROW */
+.task{
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:flex-start;align-items:flex-start;
+  gap:12px;
+  padding:12px 14px;border-radius:10px;margin-bottom:5px;
+  background:var(--bg2);border:1px solid var(--border);
+  cursor:pointer;-webkit-transition:background .12s;transition:background .12s;
+  min-height:48px;
+}
+.task:active{background:var(--bg3);}
+.task.done{opacity:.52;}
+.task.done .task-text{text-decoration:line-through;color:var(--muted);}
+.checkbox{
+  width:22px;height:22px;-webkit-flex-shrink:0;flex-shrink:0;
+  border-radius:6px;border:1.5px solid var(--border);
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;
+  -webkit-justify-content:center;justify-content:center;
+  margin-top:1px;-webkit-transition:all .2s;transition:all .2s;
+}
+.task.done .checkbox{background:var(--accent);border-color:var(--accent);}
+.checkmark{display:none;color:#000;font-size:12px;font-weight:700;}
+.task.done .checkmark{display:block;}
+.task-text{font-size:13px;color:var(--text);line-height:1.5;-webkit-flex:1;flex:1;}
+.task-tag{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.07em;-webkit-flex-shrink:0;flex-shrink:0;margin-top:2px;}
+.tag-chart{background:rgba(124,109,240,.15);color:#7c6df0;}
+.tag-learn{background:rgba(240,163,64,.15);color:#f0a340;}
+.tag-journal{background:rgba(0,229,160,.12);color:#00e5a0;}
+.tag-analysis{background:rgba(224,92,92,.12);color:#e05c5c;}
+.tag-review{background:rgba(77,184,255,.12);color:#4db8ff;}
+
+/* RESOURCES */
+.res-panel{margin:10px 18px 0;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.res-panel-hdr{padding:10px 14px;background:var(--bg3);border-bottom:1px solid var(--border);font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+.res-section{padding:10px 14px;}
+.res-section+.res-section{border-top:1px solid var(--border);}
+.res-section-title{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;}
+.res-link{
+  display:-webkit-flex;display:flex;
+  -webkit-align-items:flex-start;align-items:flex-start;
+  gap:10px;padding:10px 12px;
+  border-radius:8px;margin-bottom:6px;
+  background:var(--bg);border:1px solid var(--border);
+  min-height:48px;
+}
+.res-link:active{background:var(--bg3);}
+.res-link-icon{font-size:15px;-webkit-flex-shrink:0;flex-shrink:0;margin-top:2px;}
+.res-link-body{-webkit-flex:1;flex:1;min-width:0;}
+.rlt{font-size:12px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:2px;}
+.rls{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);}
+.res-tag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:8px;padding:1px 5px;border-radius:2px;font-weight:600;letter-spacing:.06em;margin-left:3px;vertical-align:middle;}
+.rt-ict{background:rgba(0,229,160,.12);color:var(--accent);}
+.rt-brad{background:rgba(124,109,240,.15);color:#7c6df0;}
+.rt-justin{background:rgba(240,163,64,.15);color:#f0a340;}
+.rt-joovier{background:rgba(77,184,255,.12);color:#4db8ff;}
+.rt-mamba{background:rgba(224,92,92,.12);color:#e05c5c;}
+
+/* ASSIGNMENT */
+.asgn-wrap{margin:10px 18px 0;background:rgba(0,229,160,.04);border:1px solid rgba(0,229,160,.15);border-radius:12px;padding:14px 16px;}
+.asgn-hdr{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;margin-bottom:8px;}
+.asgn-icon{width:22px;height:22px;background:rgba(0,229,160,.12);border-radius:5px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:12px;color:var(--accent);}
+.asgn-title{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;}
+.asgn-text{font-size:13px;color:var(--text);line-height:1.6;margin-bottom:12px;}
+.asgn-check-row{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:10px;padding:10px 12px;background:var(--bg2);border-radius:8px;cursor:pointer;min-height:44px;}
+.asgn-checkbox{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--border);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-flex-shrink:0;flex-shrink:0;-webkit-transition:all .2s;transition:all .2s;}
+.asgn-checkbox.done{background:var(--accent);border-color:var(--accent);}
+.asgn-checkbox.done::after{content:'✓';color:#000;font-size:13px;font-weight:700;}
+.asgn-check-label{font-size:13px;color:var(--muted);}
+
+/* NOTES */
+.notes-wrap{padding:10px 18px 20px;}
+.notes-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.notes-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px;}
+.notes-input{
+  width:100%;background:transparent;border:none;outline:none;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text);
+  resize:none;line-height:1.6;min-height:80px;
+  -webkit-appearance:none;appearance:none;
+}
+
+/* BOTTOM SAFE AREA */
+.bottom-spacer{height:calc(24px + env(safe-area-inset-bottom));}
+
+/* INSTALL BANNER */
+.install-banner{
+  display:none;
+  position:fixed;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  left:50%;
+  -webkit-transform:translateX(-50%);transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--border);border-radius:14px;
+  padding:12px 18px;text-align:center;z-index:300;
+  -webkit-box-shadow:0 4px 24px rgba(0,0,0,.5);box-shadow:0 4px 24px rgba(0,0,0,.5);
+  width:calc(100% - 32px);max-width:360px;
+}
+.install-banner.show{display:block;}
+.install-banner-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;}
+.install-banner-sub{font-size:11px;color:var(--muted);line-height:1.5;}
+.install-banner-close{position:absolute;top:10px;right:14px;font-size:18px;color:var(--muted);cursor:pointer;line-height:1;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="app-title">SMC 30-Day Builder</div>
+    <div class="app-sub">Daily tasks · resources · assignments</div>
+  </div>
+  <div class="overall-wrap">
+    <div class="overall-pct" id="overall-pct">0%</div>
+    <div class="overall-bar-wrap"><div class="overall-bar-fill" id="overall-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div class="screens">
+
+  <!-- SCREEN 1: Phase Home -->
+  <div class="screen active" id="screen-home">
+    <div class="home-greeting">
+      <div class="home-greeting-title">Choose your phase</div>
+      <div class="home-greeting-sub">30 days · 5 phases · 150 tasks</div>
+    </div>
+    <div class="phase-cards" id="phase-cards"></div>
+    <div class="bottom-spacer"></div>
+  </div>
+
+  <!-- SCREEN 2: Day List -->
+  <div class="screen" id="screen-days">
+    <div class="back-bar" onclick="goHome()">
+      <span class="back-arrow">‹</span>
+      <span class="back-title" id="days-phase-name">Phase</span>
+      <span class="back-phase-tag" id="days-phase-tag"></span>
+    </div>
+    <div class="day-list" id="day-list"></div>
+    <div class="bottom-spacer"></div>
+  </div>
+
+  <!-- SCREEN 3: Day Detail -->
+  <div class="screen" id="screen-detail">
+    <div class="detail-back-bar">
+      <div class="detail-back-btn" onclick="goDays()">
+        <span class="detail-back-arrow">‹</span>
+        <span class="detail-back-label">Days</span>
+      </div>
+      <div class="detail-prog-wrap">
+        <span class="detail-prog-num" id="detail-prog-num" style="color:var(--accent)">0/5</span>
+        <div class="detail-prog-bar-wrap"><div class="detail-prog-bar-fill" id="detail-prog-bar" style="width:0%;background:var(--accent)"></div></div>
+      </div>
+    </div>
+    <div id="detail-body"></div>
+    <div class="bottom-spacer"></div>
+  </div>
+
+</div>
+
+<!-- ADD TO HOME SCREEN BANNER -->
+<div class="install-banner" id="install-banner">
+  <span class="install-banner-close" onclick="closeBanner()">×</span>
+  <div class="install-banner-title">Add to Home Screen</div>
+  <div class="install-banner-sub">Tap <strong>Share</strong> then <strong>"Add to Home Screen"</strong> to use this like an app — works offline too.</div>
+</div>
+
+<script>
+const PHASES=[
+  {id:1,name:'Foundation',color:'#00e5a0',tag:'Structure · OBs · FVGs'},
+  {id:2,name:'Key Levels',color:'#7c6df0',tag:'Liquidity · Breakers · Zones'},
+  {id:3,name:'Entry Model',color:'#f0a340',tag:'Sweep · MSS · POI'},
+  {id:4,name:'Risk & Timing',color:'#e05c5c',tag:'RR · SL · Kill Zones'},
+  {id:5,name:'Backtest',color:'#4db8ff',tag:'Test · Refine · Go Live'},
+];
+const T={
+  ict:{n:'ICT',c:'rt-ict',u:'https://www.youtube.com/@InnerCircleTrader',s:'Original SMC source · 2M+ subs'},
+  brad:{n:'The Trading Geek',c:'rt-brad',u:'https://www.youtube.com/@TheTradingGeek',s:'Beginner-friendly · practical SMC'},
+  justin:{n:'Justin Werlein',c:'rt-justin',u:'https://www.youtube.com/@JustinWerlein',s:'Top-rated ICT/SMC 2025'},
+  joovier:{n:'Joovier Trades',c:'rt-joovier',u:'https://www.youtube.com/@JoovierTrades',s:'Crypto SMC · clean breakdowns'},
+  mamba:{n:'MambaFX',c:'rt-mamba',u:'https://www.youtube.com/@MambaFX',s:'Real trade breakdowns'},
+};
+const DAYS=[
+{day:1,phase:1,title:'Understand Market Structure',tasks:[{id:'1a',text:'Watch BTC 1H — identify all swing highs and lows',tag:'chart'},{id:'1b',text:'Mark every BOS on the Daily BTC chart',tag:'chart'},{id:'1c',text:'Study the difference between BOS and CHOCH',tag:'learn'},{id:'1d',text:'Write your definition of bullish vs bearish structure',tag:'journal'},{id:'1e',text:'Take bullet-point notes from today\'s watch resource',tag:'learn'}],watch:[{t:T.brad,topic:'Market structure for beginners — BOS & CHOCH',q:'The Trading Geek market structure BOS CHOCH'},{t:T.ict,topic:'ICT Market Structure Shift explained',q:'ICT market structure shift break of structure'}],read:[{title:'ICT Trading Strategy — Full Overview',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'},{title:'SMC vs ICT — Key Differences',url:'https://feelthecandlesticks.com/difference-between-ict-and-smc/',s:'feelthecandlesticks.com'}],asgn:'Draw full BTC Daily market structure from last 60 days. Label every swing high, swing low, BOS, and CHOCH. Screenshot your chart and paste findings in notes.'},
+{day:2,phase:1,title:'Top-Down Analysis Practice',tasks:[{id:'2a',text:'Record Daily bias for BTC with clear reasoning',tag:'analysis'},{id:'2b',text:'Drop to 4H — confirm or conflict with Daily bias',tag:'analysis'},{id:'2c',text:'Drop to 1H — identify where price sits in structure',tag:'chart'},{id:'2d',text:'Repeat the full top-down process on ETH',tag:'chart'},{id:'2e',text:'Write: Did BTC and ETH align? What does that mean?',tag:'journal'}],watch:[{t:T.brad,topic:'Top-down analysis step by step',q:'The Trading Geek top down analysis timeframes'},{t:T.justin,topic:'Multi-timeframe SMC breakdown Daily to 5M',q:'Justin Werlein multi timeframe analysis SMC'}],read:[{title:'Top-Down Analysis — Multiple Timeframes',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Concepts — Structure & Bias',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Top-down on BTC and ETH. Write one sentence per timeframe (Daily, 4H, 1H) — state bias and reason for each. Total 6 sentences.'},
+{day:3,phase:1,title:'Liquidity Concepts',tasks:[{id:'3a',text:'Mark all equal highs and equal lows on BTC 4H',tag:'chart'},{id:'3b',text:'Identify Previous Day High and Previous Day Low',tag:'analysis'},{id:'3c',text:'Find 3 stop hunt wicks on Daily/4H this month',tag:'chart'},{id:'3d',text:'Write one paragraph: buyside vs sellside liquidity',tag:'learn'},{id:'3e',text:'Journal: Nearest liquidity pool above AND below BTC',tag:'journal'}],watch:[{t:T.ict,topic:'ICT Buyside & Sellside Liquidity',q:'ICT buyside sellside liquidity explained'},{t:T.joovier,topic:'Liquidity sweeps in crypto — live examples',q:'Joovier trades liquidity sweeps crypto'}],read:[{title:'Liquidity in SMC — Full Breakdown',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Stop Hunts & Liquidity Grabs',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'Find 3 liquidity sweeps on BTC last 30 days. For each: (1) what was swept, (2) what happened next, (3) how many candles the reversal took.'},
+{day:4,phase:1,title:'Order Block Identification',tasks:[{id:'4a',text:'Identify 3 bullish OBs on BTC 4H',tag:'chart'},{id:'4b',text:'Identify 3 bearish OBs on BTC 4H',tag:'chart'},{id:'4c',text:'Mark OBs on ETH 1H chart',tag:'chart'},{id:'4d',text:'Study: What makes an OB valid vs mitigated?',tag:'learn'},{id:'4e',text:'Screenshot your best OB and explain why it is valid',tag:'journal'}],watch:[{t:T.brad,topic:'Order Blocks — how to find them on any chart',q:'The Trading Geek order blocks explained'},{t:T.ict,topic:'ICT Order Block original concept',q:'ICT order block tutorial original'}],read:[{title:'Order Blocks: Identify & Trade',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Order Blocks vs Support/Resistance',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Find ONE active bullish OB and ONE bearish OB on BTC 4H. Screenshot both. Write 2 sentences each: what confirms validity and where you would enter if price returns.'},
+{day:5,phase:1,title:'Fair Value Gaps (FVGs)',tasks:[{id:'5a',text:'Scan BTC Daily — mark every FVG from last 30 days',tag:'chart'},{id:'5b',text:'Note which FVGs are filled vs still open',tag:'analysis'},{id:'5c',text:'Find 1 FVG that aligns with an OB on BTC 4H',tag:'chart'},{id:'5d',text:'Study: What does price do when it returns to an FVG?',tag:'learn'},{id:'5e',text:'Journal: Your top 2 active OB+FVG confluence zones',tag:'journal'}],watch:[{t:T.justin,topic:'Fair Value Gaps — full explanation',q:'Justin Werlein fair value gap FVG explained'},{t:T.joovier,topic:'FVG trading in crypto',q:'Joovier trades fair value gap crypto'}],read:[{title:'Fair Value Gaps: SMC Strategy',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Fair Value Gap Concept',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'On BTC 4H — find 1 zone where OB and FVG overlap. Screenshot it. Write: (1) direction, (2) entry price, (3) SL placement, (4) TP target.'},
+{day:6,phase:1,title:'Full Structure Review',tasks:[{id:'6a',text:'Full top-down on BTC: Daily → 4H → 1H',tag:'analysis'},{id:'6b',text:'Full top-down on ETH: same process',tag:'analysis'},{id:'6c',text:'Compare both: which has cleaner structure today?',tag:'analysis'},{id:'6d',text:'Mark all active OBs and FVGs on both pairs',tag:'chart'},{id:'6e',text:'Write a full mock trading plan for today (no real trade)',tag:'journal'}],watch:[{t:T.mamba,topic:'Full live SMC chart analysis — BTC and ETH',q:'MambaFX live SMC analysis BTC ETH'},{t:T.brad,topic:'My daily pre-session analysis routine',q:'Trading Geek pre session analysis routine'}],read:[{title:'How to Build a Pre-Trade SMC Checklist',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'},{title:'Smart Money Concepts Complete Overview',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Write your first full daily trading plan: HTF bias for BTC, key level you are watching, setup trigger you are waiting for, and planned SL + TP. Save it in notes.'},
+{day:7,phase:1,title:'Week 1 Review',tasks:[{id:'7a',text:'Re-read all 6 days of journal notes',tag:'review'},{id:'7b',text:'Re-mark BTC chart fresh — see what you missed on Day 1',tag:'chart'},{id:'7c',text:'Rate yourself 1–10 honestly: BOS, OBs, FVGs',tag:'review'},{id:'7d',text:'Write 3 things learned + 2 things still confusing',tag:'journal'},{id:'7e',text:'Plan: What specific concept needs the most work?',tag:'review'}],watch:[{t:T.brad,topic:'How to review your trading journal properly',q:'Trading Geek trading journal review process'},{t:T.justin,topic:'SMC beginner mistakes to avoid in Week 2',q:'Justin Werlein SMC beginner mistakes'}],read:[{title:'How to Review Your Trading Week',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Michael Huddleston ICT — Biography & Methods',url:'https://feelthecandlesticks.com/michael-j-huddleston-ict-biography/',s:'feelthecandlesticks.com'}],asgn:'Write a Week 1 Report: (1) Understanding score out of 10 for each concept. (2) Most important lesson going into Week 2. (3) One specific chart you will study more this weekend.'},
+{day:8,phase:2,title:'PDH / PDL & Weekly Levels',tasks:[{id:'8a',text:'Mark Previous Week High and Low on BTC and ETH',tag:'analysis'},{id:'8b',text:'Mark PDH and PDL — set price alerts',tag:'analysis'},{id:'8c',text:'Study: Why does price reverse near PDH/PDL?',tag:'learn'},{id:'8d',text:'Find 3 examples where price swept PDH/PDL then reversed',tag:'chart'},{id:'8e',text:'Journal: Most likely liquidity target for BTC this week',tag:'journal'}],watch:[{t:T.ict,topic:'ICT Previous Day High/Low — PDH PDL',q:'ICT previous day high low PDH PDL'},{t:T.joovier,topic:'Weekly levels and how smart money uses them',q:'Joovier trades weekly levels crypto SMC'}],read:[{title:'ICT Kill Zones and Session High/Low',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'},{title:'Liquidity Pools — SMC Targeting Guide',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Mark PDH, PDL, PWH, PWL on BTC now. Predict: will price sweep the high or low first this week? State your reason. Check back on Day 14 — were you correct?'},
+{day:9,phase:2,title:'Breaker Blocks',tasks:[{id:'9a',text:'Find a failed OB on BTC 4H that became a breaker',tag:'chart'},{id:'9b',text:'Mark 2 breaker blocks on ETH 1H',tag:'chart'},{id:'9c',text:'Study: OB vs Breaker Block — structural difference',tag:'learn'},{id:'9d',text:'Backtest one breaker — what happened when price returned?',tag:'review'},{id:'9e',text:'Journal: When does a breaker become high probability?',tag:'journal'}],watch:[{t:T.ict,topic:'ICT Breaker Blocks — complete concept',q:'ICT breaker block explained original'},{t:T.brad,topic:'Breaker blocks — how they form and trade',q:'Trading Geek breaker block SMC'}],read:[{title:'Breaker Blocks: SMC Concept with Examples',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Advanced SMC — Breakers & Mitigation',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Find one breaker block. Screenshot showing: (1) original OB, (2) price failing to hold it, (3) price using it as breaker. Explain what structure shift confirmed the flip.'},
+{day:10,phase:2,title:'Mitigation & Propulsion Blocks',tasks:[{id:'10a',text:'Identify 2 mitigation blocks on BTC Daily',tag:'chart'},{id:'10b',text:'Study: What is a propulsion block?',tag:'learn'},{id:'10c',text:'Find a zone where price aggressively left (propulsion)',tag:'chart'},{id:'10d',text:'Compare OB vs Mitigation vs Propulsion visually',tag:'analysis'},{id:'10e',text:'Journal: Which block type feels most reliable so far?',tag:'journal'}],watch:[{t:T.justin,topic:'Mitigation and propulsion blocks — when to use each',q:'Justin Werlein mitigation blocks propulsion SMC'},{t:T.mamba,topic:'Advanced block types — live chart identification',q:'MambaFX advanced SMC block types'}],read:[{title:'SMC Advanced Concepts — Block Types',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Order Flow and Block Identification',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'Create a reference table: Block Type | How to identify | Best use case. Fill for OB, Breaker, Mitigation, Propulsion. This is your personal cheat sheet.'},
+{day:11,phase:2,title:'Premium vs Discount Zones',tasks:[{id:'11a',text:'Draw the 50% equilibrium line of current BTC Daily range',tag:'chart'},{id:'11b',text:'Mark premium zone (above 50%) and discount zone',tag:'chart'},{id:'11c',text:'Study: Why buy in discount and sell in premium',tag:'learn'},{id:'11d',text:'Find an OB in the discount zone — high probability area',tag:'chart'},{id:'11e',text:'Journal: Is BTC in premium or discount right now?',tag:'journal'}],watch:[{t:T.ict,topic:'ICT Premium Discount Array — equilibrium',q:'ICT premium discount array equilibrium'},{t:T.brad,topic:'Premium and discount zones for entries',q:'Trading Geek premium discount zone entries'}],read:[{title:'Premium and Discount Zones in SMC',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Optimal Trade Entry (OTE) — ICT Framework',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'On BTC 4H — calculate premium and discount zones. Find one OB in discount (long) and one in premium (short). Screenshot both. State which you would trade and exactly why.'},
+{day:12,phase:2,title:'Full Level Marking Session',tasks:[{id:'12a',text:'BTC 4H: Mark every OB, FVG, breaker, PDH/PDL, equal hi/lo',tag:'chart'},{id:'12b',text:'ETH 4H: Same — keep only the cleanest zones',tag:'chart'},{id:'12c',text:'Remove all weak or overlapping levels',tag:'analysis'},{id:'12d',text:'Set alerts at the 3 most important zones per pair',tag:'analysis'},{id:'12e',text:'Journal: Which BTC level do you most want price to reach?',tag:'journal'}],watch:[{t:T.mamba,topic:'Full chart markup — how I prepare each session',q:'MambaFX chart markup session preparation SMC'},{t:T.joovier,topic:'Level identification masterclass',q:'Joovier trades level marking masterclass'}],read:[{title:'How to Mark Your Charts Like Smart Money',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'},{title:'The Complete SMC Chart Analysis Checklist',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Take a clean BTC 4H screenshot BEFORE marking it. Then AFTER your full markup. Save both with a caption explaining your top 3 priority levels and why.'},
+{day:13,phase:2,title:'Historical Level Study',tasks:[{id:'13a',text:'Scroll BTC back 3 months — mark 5 key levels, study reactions',tag:'chart'},{id:'13b',text:'Count: How many OBs respected vs broken?',tag:'review'},{id:'13c',text:'Study what confluence made respected OBs stronger',tag:'analysis'},{id:'13d',text:'Record in table: Level type · Reaction · Confluence?',tag:'journal'},{id:'13e',text:'Journal: Minimum confluence requirement for a valid zone?',tag:'journal'}],watch:[{t:T.justin,topic:'Backtesting SMC levels — historical study',q:'Justin Werlein backtesting SMC historical levels'},{t:T.ict,topic:'Why some order blocks work and others fail',q:'ICT why order blocks fail explained'}],read:[{title:'Backtesting Smart Money Concepts',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Confluence — Stacking Reasons to Trade',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'Complete 10-trade backtest on BTC 4H (3 months back). Log each OB reaction: hit & hold / hit & fail / never reached. Calculate level hit rate %. Write your conclusion.'},
+{day:14,phase:2,title:'Phase 2 Review',tasks:[{id:'14a',text:'Can you mark all key levels in under 5 minutes? Time yourself.',tag:'review'},{id:'14b',text:'Review journal Days 8–13 — are selections improving?',tag:'review'},{id:'14c',text:'Score each level type 1–10: OBs, FVGs, breakers, zones',tag:'review'},{id:'14d',text:'Write your "level validity checklist" — minimum 5 rules',tag:'journal'},{id:'14e',text:'Check Day 8 prediction — was your BTC sweep call correct?',tag:'review'}],watch:[{t:T.brad,topic:'How to know when your SMC is solid',q:'Trading Geek SMC consistency checklist'},{t:T.mamba,topic:'Reviewing your own charts — what to look for',q:'MambaFX chart review process trading'}],read:[{title:'SMC Strategy Development — Building Edge',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'},{title:'How to Measure Your Trading Progress',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Write your Level Validity Checklist — minimum 5 conditions that must be true before marking a zone as tradeable. This is your chart preparation reference going forward.'},
+{day:15,phase:3,title:'Liquidity Sweep Recognition',tasks:[{id:'15a',text:'Find 5 liquidity sweeps on BTC 1H — last 2 weeks',tag:'chart'},{id:'15b',text:'For each: note what was swept (equal hi/lo, PDH/PDL)',tag:'analysis'},{id:'15c',text:'Study: Genuine sweep vs random volatility',tag:'learn'},{id:'15d',text:'Mark: Did price reverse after each sweep? How cleanly?',tag:'chart'},{id:'15e',text:'Journal: What confirms a sweep is real in your model?',tag:'journal'}],watch:[{t:T.joovier,topic:'Liquidity sweeps — live crypto setup identification',q:'Joovier trades liquidity sweep entry model'},{t:T.ict,topic:'ICT Stop Hunt & Liquidity Run concept',q:'ICT stop hunt liquidity run explained'}],read:[{title:'Liquidity Sweeps — How Smart Money Hunts Stops',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Judas Swing — Liquidity Manipulation',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'Screenshot 3 liquidity sweeps on BTC 1H. For each: draw the sweep arrow, circle the reversal candle, write: "This sweep is valid because..."'},
+{day:16,phase:3,title:'Market Structure Shift (MSS)',tasks:[{id:'16a',text:'After a sweep — find the MSS on 15M',tag:'chart'},{id:'16b',text:'Find 3 sweep + MSS combos on BTC/ETH 15M',tag:'chart'},{id:'16c',text:'Study: MSS vs BOS — critical timing difference',tag:'learn'},{id:'16d',text:'Mark how far price moved after each MSS',tag:'analysis'},{id:'16e',text:'Complete: "The MSS is confirmed when..."',tag:'journal'}],watch:[{t:T.brad,topic:'Market Structure Shift — what it is and how to trade',q:'Trading Geek market structure shift MSS entry'},{t:T.justin,topic:'MSS vs BOS — the difference clearly explained',q:'Justin Werlein MSS vs BOS difference'}],read:[{title:'Market Structure Shift in SMC — Full Guide',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT CHOCH vs MSS Breakdown',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Find ONE sweep + MSS combo on BTC 15M from past 7 days. Mark the full sequence: liquidity pool → sweep candle → MSS candle → first retracement. Write your entry plan if you had been watching live.'},
+{day:17,phase:3,title:'POI Entry Model',tasks:[{id:'17a',text:'After sweep + MSS — find OB or FVG retest',tag:'chart'},{id:'17b',text:'Find 3 complete setups: sweep → MSS → POI retest',tag:'chart'},{id:'17c',text:'Decide: aggressive (OB touch) or conservative entry?',tag:'analysis'},{id:'17d',text:'Study: Why price retraces to OB/FVG before next leg',tag:'learn'},{id:'17e',text:'Write 1 IF/THEN for bullish AND 1 for bearish setup',tag:'journal'}],watch:[{t:T.joovier,topic:'Entry model — sweep to MSS to POI',q:'Joovier trades entry model POI sweep MSS'},{t:T.mamba,topic:'How to enter at an order block after a sweep',q:'MambaFX order block entry after sweep'}],read:[{title:'ICT Optimal Trade Entry (OTE)',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'},{title:'SMC Entry Models — After a Sweep',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Write two complete IF/THEN rules — one bullish, one bearish. Each must include: HTF bias, liquidity swept, MSS confirmation, POI location, entry trigger, SL placement, TP target.'},
+{day:18,phase:3,title:'Confluence Building',tasks:[{id:'18a',text:'Find zone where OB + FVG + discount area all align',tag:'chart'},{id:'18b',text:'Find zone where OB aligns with PDH/PDL retest',tag:'chart'},{id:'18c',text:'Grade each setup: 1 / 2 / 3+ confluence',tag:'analysis'},{id:'18d',text:'Study: How does confluence affect your required RR?',tag:'learn'},{id:'18e',text:'Journal: Minimum confluence stack before any trade',tag:'journal'}],watch:[{t:T.brad,topic:'Stacking confluence — how many reasons is enough?',q:'Trading Geek confluence SMC how many reasons'},{t:T.justin,topic:'High probability setups — building confluence',q:'Justin Werlein confluence trading SMC'}],read:[{title:'Building SMC Confluence',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'},{title:'The SMC Checklist — Building Your Edge',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'Find your single highest-confluence setup this week. Screenshot it. List every confluence factor present. Rate the setup out of 10. Explain if you would take it live and why.'},
+{day:19,phase:3,title:'Entry Trigger Practice',tasks:[{id:'19a',text:'Spot 5M confirmation candles (engulfing, pinbar) inside OBs',tag:'chart'},{id:'19b',text:'Find 3 examples of 5M MSS inside a valid 15M OB',tag:'chart'},{id:'19c',text:'Study: Limit orders vs market orders',tag:'learn'},{id:'19d',text:'Mark SL and TP on each setup — calculate RR',tag:'analysis'},{id:'19e',text:'Journal: Which entry trigger feels most natural to you?',tag:'journal'}],watch:[{t:T.mamba,topic:'Entry triggers — how to confirm before entering',q:'MambaFX entry trigger confirmation SMC'},{t:T.ict,topic:'ICT Confirmation Candles and Entry Technique',q:'ICT confirmation entry candle technique'}],read:[{title:'SMC Entry Triggers — Market vs Limit',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'How to Use Confirmation to Filter Bad Trades',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Paper trade 2 setups today. Before each: write entry trigger, SL level and why, TP target and why, RR ratio. After each resolves: write one lesson learned.'},
+{day:20,phase:3,title:'Full Paper Trade Simulation',tasks:[{id:'20a',text:'Find ONE complete setup today using your full model',tag:'chart'},{id:'20b',text:'Paper trade it — document entry, SL, TP1, TP2 and reasoning',tag:'analysis'},{id:'20c',text:'Track outcome — did price do what your model predicted?',tag:'review'},{id:'20d',text:'Compare prediction vs actual — what did you miss?',tag:'review'},{id:'20e',text:'Would you take this exact setup again? Why or why not?',tag:'journal'}],watch:[{t:T.joovier,topic:'Live paper trade walkthrough — SMC crypto',q:'Joovier trades live paper trade walkthrough'},{t:T.brad,topic:'How I document and review every trade',q:'Trading Geek trade documentation review process'}],read:[{title:'Paper Trading Guide — Practice Without Risk',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Post-Trade Analysis — What to Review',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Write a full trade document: chart screenshot with markup, entry reasoning, SL logic, TP targets, final result, and 3 lessons. This is your first real trade document.'},
+{day:21,phase:3,title:'Phase 3 Review — Entry Audit',tasks:[{id:'21a',text:'Review all paper trades Days 15–20 — wins vs losses',tag:'review'},{id:'21b',text:'Calculate your paper win rate — is it above 40%?',tag:'review'},{id:'21c',text:'Identify the #1 mistake you keep making in entries',tag:'review'},{id:'21d',text:'Rewrite your IF/THEN playbook based on observations',tag:'journal'},{id:'21e',text:'Score your entry model readiness 1–10 — be honest',tag:'review'}],watch:[{t:T.justin,topic:'How to audit your own trading model',q:'Justin Werlein audit trading model self review'},{t:T.brad,topic:'Fixing common SMC entry mistakes',q:'Trading Geek common SMC entry mistakes fixes'}],read:[{title:'How to Audit and Improve Your Edge',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'SMC Common Mistakes and How to Fix Them',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Rewrite your IF/THEN playbook — tighter and more specific than Day 17. Incorporate all lessons from paper trades. Save this as your Phase 3 final document.'},
+{day:22,phase:4,title:'Risk Per Trade Setup',tasks:[{id:'22a',text:'Define account size — calculate your 1% risk in USDT',tag:'analysis'},{id:'22b',text:'Practice sizing: SL distance → position size = 1% risk',tag:'analysis'},{id:'22c',text:'Study: How leverage affects risk in crypto futures vs spot',tag:'learn'},{id:'22d',text:'Set your maximum daily drawdown rule',tag:'journal'},{id:'22e',text:'Write your personal risk rules as non-negotiable list',tag:'journal'}],watch:[{t:T.brad,topic:'Risk management for crypto — 1% rule',q:'Trading Geek risk management 1 percent rule crypto'},{t:T.mamba,topic:'Position sizing for SMC traders',q:'MambaFX position sizing SMC traders'}],read:[{title:'Risk Management in Crypto — Complete Guide',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Position Sizing & Leverage for Crypto',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'Calculate position size: account=$500, risk=1%, entry=$65,000, SL=$64,500. Show math. Then write your 5 non-negotiable risk rules. These cannot be broken in live trading.'},
+{day:23,phase:4,title:'Stop Loss Placement',tasks:[{id:'23a',text:'Review 5 past setups — where should the SL have been?',tag:'chart'},{id:'23b',text:'Rule: SL goes beyond sweep swing + buffer. Practice this.',tag:'chart'},{id:'23c',text:'Study: Why SL inside the OB causes premature stop outs',tag:'learn'},{id:'23d',text:'Find 2 examples where tight SL caused loss on valid setup',tag:'review'},{id:'23e',text:'Write SL rules for longs and shorts separately',tag:'journal'}],watch:[{t:T.justin,topic:'Stop loss placement in SMC — the right way',q:'Justin Werlein stop loss placement SMC'},{t:T.ict,topic:'ICT Stop Loss — where institutional traders place theirs',q:'ICT stop loss placement institutional traders'}],read:[{title:'SMC Stop Loss — Never Get Stopped Early Again',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT Stop Loss — Beyond the Swing',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'For 3 of your past paper trades: draw your original SL, then draw where the correct SMC SL should have been. Was there a difference? Write what changes going forward.'},
+{day:24,phase:4,title:'Take Profit Strategy',tasks:[{id:'24a',text:'Mark TP1 (nearest liquidity) and TP2 (HTF draw) for 3 setups',tag:'chart'},{id:'24b',text:'Study: Why move SL to breakeven after TP1 is hit',tag:'learn'},{id:'24c',text:'Calculate RR for those setups — at least 1:2 each?',tag:'analysis'},{id:'24d',text:'Practice partial close: 50% at TP1, 50% runs to TP2',tag:'analysis'},{id:'24e',text:'Define your TP1 and TP2 rules with complete clarity',tag:'journal'}],watch:[{t:T.brad,topic:'How to take profits — TP1, TP2, partials',q:'Trading Geek take profit SMC TP1 TP2 partials'},{t:T.joovier,topic:'Target selection in crypto SMC',q:'Joovier trades target selection SMC crypto'}],read:[{title:'How to Set Take Profit Targets in SMC',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Partial Close Strategy — Protecting Profits',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Recalculate 3 best paper trades with: close 50% at TP1, move SL to breakeven, let 50% run to TP2. Compare result vs original exit. Which was more profitable? What does that tell you?'},
+{day:25,phase:4,title:'Kill Zone Timing',tasks:[{id:'25a',text:'Observe London Open (7–10 AM UTC) — study BTC action',tag:'chart'},{id:'25b',text:'Observe NY Open (12–3 PM UTC) — compare volatility',tag:'chart'},{id:'25c',text:'Was the daily high/low set during a kill zone?',tag:'analysis'},{id:'25d',text:'Study: Why kill zones are prime SMC windows',tag:'learn'},{id:'25e',text:'Journal: Which kill zone fits your schedule best?',tag:'journal'}],watch:[{t:T.ict,topic:'ICT Kill Zones — London, NY, optimal times',q:'ICT kill zones London New York session times'},{t:T.brad,topic:'Best time to trade crypto — kill zones for BTC',q:'Trading Geek kill zones crypto BTC best time'}],read:[{title:'ICT Kill Zones — Timing Like an Institution',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'},{title:'Best Times to Trade Crypto With SMC',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'}],asgn:'For 5 consecutive days — record what time daily high AND low was set on BTC. What % was during a kill zone? Write your conclusion about kill zone reliability.'},
+{day:26,phase:4,title:'Full Risk Model Simulation',tasks:[{id:'26a',text:'Paper trade 2 setups — apply complete risk model',tag:'chart'},{id:'26b',text:'Only enter during kill zone windows today',tag:'analysis'},{id:'26c',text:'Track both: entry, SL, TP1 hit?, TP2 hit?, final PnL %',tag:'review'},{id:'26d',text:'Assess emotional state — calm or anxious?',tag:'review'},{id:'26e',text:'Journal: Would risk rules have protected you today?',tag:'journal'}],watch:[{t:T.mamba,topic:'Full trade simulation with risk management',q:'MambaFX full trade simulation risk management'},{t:T.joovier,topic:'Live session trade — risk model in action',q:'Joovier trades live session risk model crypto'}],read:[{title:'How to Simulate Live Trading With Full Risk',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Emotional Discipline in Trading',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Write your Phase 4 Risk Document: account risk %, max daily loss, exact SL and TP rules, kill zone schedule, and when you stop trading for the day. This is your live trading rulebook.'},
+{day:27,phase:5,title:'Backtesting — Day 1',tasks:[{id:'27a',text:'TradingView BTC/USDT 15M — scroll back 6 weeks',tag:'chart'},{id:'27b',text:'Log 10 setups: entry, SL, TP, result (W/L), RR',tag:'review'},{id:'27c',text:'Record each trade in a clear table format',tag:'review'},{id:'27d',text:'Calculate win rate and profit factor from 10 trades',tag:'analysis'},{id:'27e',text:'Journal: Did your model hold up? What failed most?',tag:'journal'}],watch:[{t:T.justin,topic:'How to backtest SMC properly',q:'Justin Werlein how to backtest SMC properly'},{t:T.brad,topic:'Backtesting your strategy — my exact process',q:'Trading Geek backtesting strategy exact process'}],read:[{title:'How to Backtest a Trading Strategy',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'SMC Backtesting — Finding Your Real Win Rate',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Create backtest log table: Date | Pair | Direction | Entry | SL | TP | Result | RR. Log 10 trades. Calculate: win rate, avg RR won, avg RR lost, profit factor.'},
+{day:28,phase:5,title:'Backtesting — Day 2',tasks:[{id:'28a',text:'Continue backtest — log 10 more setups (20 total)',tag:'review'},{id:'28b',text:'Test ETH/USDT 15M — does model work equally well?',tag:'chart'},{id:'28c',text:'Identify the #1 setup type that consistently wins',tag:'analysis'},{id:'28d',text:'Identify the #1 setup that consistently loses — remove it',tag:'analysis'},{id:'28e',text:'Journal: What refinements will you make based on data?',tag:'journal'}],watch:[{t:T.mamba,topic:'Backtest data analysis — what your numbers mean',q:'MambaFX backtest data analysis trading results'},{t:T.joovier,topic:'How to refine your strategy from backtest results',q:'Joovier trades backtest results refine strategy'}],read:[{title:'How to Analyse Backtest Results',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Profit Factor — How to Measure Your Edge',url:'https://xs.com/en/blog/ict-trading/',s:'xs.com'}],asgn:'After 20 backtested trades: write a one-page analysis. Win rate, profit factor, best setup type, worst setup type, and 3 specific changes you will make to entry rules based on data.'},
+{day:29,phase:5,title:'Forward Test — Live Demo',tasks:[{id:'29a',text:'Open demo account (Binance Testnet or TradingView)',tag:'analysis'},{id:'29b',text:'Take ONLY 1 trade today — must meet ALL criteria',tag:'chart'},{id:'29c',text:'Apply full risk: 1% risk, SL beyond sweep, TP at liquidity',tag:'chart'},{id:'29d',text:'Screenshot before entry — markup full reasoning on chart',tag:'review'},{id:'29e',text:'Journal: How did execution feel? Calm or emotional?',tag:'journal'}],watch:[{t:T.joovier,topic:'Forward testing — simulating live on demo',q:'Joovier trades forward testing demo account SMC'},{t:T.brad,topic:'Demo trading tips — treat it like real money',q:'Trading Geek demo trading tips treat like real'}],read:[{title:'Forward Testing vs Backtesting',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'Demo Trading Best Practices for SMC',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Write a pre-trade plan BEFORE entering: HTF bias, setup trigger, entry, SL, TP1, TP2, RR. After close: write post-trade review. Compare planned vs what happened.'},
+{day:30,phase:5,title:'Final Review — Go Live',tasks:[{id:'30a',text:'Re-read all 30 days of notes — write a 1-page summary',tag:'review'},{id:'30b',text:'Final checklist: playbook, risk rules, entry model, backtest?',tag:'review'},{id:'30c',text:'Win rate ≥40% AND profit factor ≥1.5? If yes — go live.',tag:'review'},{id:'30d',text:'Set live account rules: max daily loss, max open trades',tag:'analysis'},{id:'30e',text:'Write your commitment statement — your edge and why you are ready',tag:'journal'}],watch:[{t:T.brad,topic:'When are you ready to go live?',q:'Trading Geek when ready go live trading'},{t:T.justin,topic:'From demo to live — how to transition safely',q:'Justin Werlein demo to live trading transition'}],read:[{title:'When to Go Live — SMC Readiness Checklist',url:'https://howtotrade.com/trading-courses/smart-money-concepts/',s:'howtotrade.com'},{title:'ICT & SMC — Building a Long-Term Career',url:'https://eplanetbrokers.com/en-US/training/ict-trading-strategy-explained',s:'eplanetbrokers.com'}],asgn:'Write your final trader\'s statement. 5 sentences minimum: (1) Your defined edge. (2) Your entry model. (3) Your risk rules. (4) Target monthly % return. (5) Your commitment to the process. Date and sign it.'},
+];
+
+let state={},currentPhase=1,currentDayNum=1;
+const pc=p=>PHASES.find(x=>x.id===p)?.color||'#00e5a0';
+const tl=t=>({chart:'Chart',learn:'Study',journal:'Journal',analysis:'Analysis',review:'Review'})[t]||t;
+const tc=t=>({chart:'tag-chart',learn:'tag-learn',journal:'tag-journal',analysis:'tag-analysis',review:'tag-review'})[t]||'';
+const si=t=>({chart:'◈',learn:'◎',journal:'✦',analysis:'◇',review:'↻'})[t]||'·';
+const sc=t=>({chart:'rgba(124,109,240,.15)',learn:'rgba(240,163,64,.15)',journal:'rgba(0,229,160,.12)',analysis:'rgba(224,92,92,.12)',review:'rgba(77,184,255,.12)'})[t]||'';
+const stc=t=>({chart:'#7c6df0',learn:'#f0a340',journal:'#00e5a0',analysis:'#e05c5c',review:'#4db8ff'})[t]||'';
+
+function save(){try{localStorage.setItem('smc_iphone_v1',JSON.stringify(state));}catch(e){}}
+function load(){try{const s=localStorage.getItem('smc_iphone_v1');if(s)state=JSON.parse(s);}catch(e){}}
+function dp(day){return{done:day.tasks.filter(t=>state[t.id]).length,total:day.tasks.length};}
+function php(pid){const d=DAYS.filter(x=>x.phase===pid);return{done:d.reduce((a,x)=>a+x.tasks.filter(t=>state[t.id]).length,0),total:d.reduce((a,x)=>a+x.tasks.length,0)};}
+function op(){return{done:DAYS.reduce((a,d)=>a+d.tasks.filter(t=>state[t.id]).length,0),total:DAYS.reduce((a,d)=>a+d.tasks.length,0)};}
+function ttag(t){return`<span class="res-tag ${t.c}">${t.n}</span>`;}
+
+function updateOverall(){
+  const{done,total}=op();const pct=Math.round(done/total*100);
+  document.getElementById('overall-pct').textContent=pct+'%';
+  document.getElementById('overall-bar').style.width=pct+'%';
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active','behind');
+    if(s.id===id)s.classList.add('active');
+    else if(parseInt(s.id.replace('screen-','').replace('home','0').replace('days','1').replace('detail','2'))<parseInt(id.replace('screen-','').replace('home','0').replace('days','1').replace('detail','2')))s.classList.add('behind');
+  });
+}
+
+function goHome(){showScreen('screen-home');renderHome();}
+function goDays(){showScreen('screen-days');renderDays();}
+
+function renderHome(){
+  updateOverall();
+  document.getElementById('phase-cards').innerHTML=PHASES.map(p=>{
+    const{done,total}=php(p.id);const pct=Math.round(done/total*100);
+    return`<div class="phase-card" onclick="openPhase(${p.id})">
+      <div class="phase-card-dot" style="background:${p.color}"></div>
+      <div class="phase-card-body">
+        <div class="phase-card-name">${p.name}</div>
+        <div class="phase-card-sub">${p.tag}</div>
+      </div>
+      <div class="phase-card-right">
+        <div class="phase-card-pct" style="color:${p.color}">${pct}%</div>
+        <div class="phase-card-bar-wrap"><div class="phase-card-bar-fill" style="width:${pct}%;background:${p.color}"></div></div>
+      </div>
+      <span class="phase-card-arrow">›</span>
+    </div>`;
+  }).join('');
+}
+
+function openPhase(pid){
+  currentPhase=pid;
+  showScreen('screen-days');
+  renderDays();
+}
+
+function renderDays(){
+  const phase=PHASES.find(p=>p.id===currentPhase);
+  document.getElementById('days-phase-name').textContent=phase.name+' Phase';
+  document.getElementById('days-phase-tag').textContent=phase.tag;
+  const pDays=DAYS.filter(d=>d.phase===currentPhase);
+  document.getElementById('day-list').innerHTML=pDays.map(d=>{
+    const{done,total}=dp(d);
+    const dot=done===0?'dot-none':done===total?'dot-complete':'dot-partial';
+    return`<div class="day-row" onclick="openDay(${d.day})">
+      <div class="day-row-num">${String(d.day).padStart(2,'0')}</div>
+      <div class="day-row-body">
+        <div class="day-row-title">${d.title}</div>
+        <div class="day-row-prog">${done}/${total} tasks${state['asgn_'+d.day]?' · ✦ assigned':''}  </div>
+      </div>
+      <div class="day-row-dot ${dot}"></div>
+      <span class="day-row-arrow">›</span>
+    </div>`;
+  }).join('');
+}
+
+function openDay(dayNum){
+  currentDayNum=dayNum;
+  showScreen('screen-detail');
+  renderDetail();
+  document.getElementById('screen-detail').scrollTop=0;
+}
+
+function renderDetail(){
+  const day=DAYS.find(d=>d.day===currentDayNum);if(!day)return;
+  const{done,total}=dp(day);const pct=Math.round(done/total*100);
+  const color=pc(day.phase);const phase=PHASES.find(p=>p.id===day.phase);
+  document.getElementById('detail-prog-num').textContent=done+'/'+total;
+  document.getElementById('detail-prog-num').style.color=color;
+  document.getElementById('detail-prog-bar').style.width=pct+'%';
+  document.getElementById('detail-prog-bar').style.background=color;
+
+  // Group tasks by tag
+  const groups={};
+  day.tasks.forEach(t=>{if(!groups[t.tag])groups[t.tag]=[];groups[t.tag].push(t);});
+
+  // Render a single section by tag — returns empty string if tag has no tasks
+  const renderSection=tag=>{
+    if(!groups[tag])return'';
+    return`<div class="section">
+      <div class="sec-hdr"><div class="sec-icon" style="background:${sc(tag)};color:${stc(tag)}">${si(tag)}</div><div class="sec-title">${tl(tag)}</div><div class="sec-line"></div></div>
+      ${groups[tag].map(t=>`<div class="task${state[t.id]?' done':''}" data-id="${t.id}" onclick="toggleTask('${t.id}')"><div class="checkbox"><span class="checkmark">✓</span></div><div class="task-text">${t.text}</div><span class="task-tag ${tc(t.tag)}">${tl(t.tag)}</span></div>`).join('')}
+    </div>`;
+  };
+
+  const watchHTML=day.watch.map(w=>`
+    <a href="https://www.youtube.com/results?search_query=${encodeURIComponent(w.q)}" target="_blank" class="res-link">
+      <div class="res-link-icon">▶</div>
+      <div class="res-link-body"><div class="rlt">${w.topic} ${ttag(w.t)}</div><div class="rls">${w.t.s}</div></div>
+    </a>`).join('');
+  const readHTML=day.read.map(r=>`
+    <a href="${r.url}" target="_blank" class="res-link">
+      <div class="res-link-icon">◎</div>
+      <div class="res-link-body"><div class="rlt">${r.title}</div><div class="rls">${r.s}</div></div>
+    </a>`).join('');
+
+  const asgnDone=state['asgn_'+day.day]||false;
+  document.getElementById('detail-body').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-day-label">Phase ${day.phase} · Day ${day.day}</div>
+      <div class="detail-title">${day.title}</div>
+      <div class="detail-badge" style="background:${color}18;color:${color};border:1px solid ${color}30">${phase.name} · ${phase.tag}</div>
+    </div>
+
+    <div class="res-panel">
+      <div class="res-panel-hdr">📚 Today's Learning Resources</div>
+      <div class="res-section"><div class="res-section-title">▶ Watch Today</div>${watchHTML}</div>
+      <div class="res-section"><div class="res-section-title">◎ Read Today</div>${readHTML}</div>
+    </div>
+
+    ${renderSection('learn')}
+    ${renderSection('chart')}
+    ${renderSection('analysis')}
+    ${renderSection('journal')}
+    ${renderSection('review')}
+
+    <div style="height:10px"></div>
+    <div class="asgn-wrap">
+      <div class="asgn-hdr"><div class="asgn-icon">✦</div><div class="asgn-title">Day ${day.day} Assignment</div></div>
+      <div class="asgn-text">${day.asgn}</div>
+      <div class="asgn-check-row" onclick="toggleAsgn(${day.day})">
+        <div class="asgn-checkbox${asgnDone?' done':''}"></div>
+        <span class="asgn-check-label">Assignment completed</span>
+      </div>
+    </div>
+    <div class="notes-wrap">
+      <div class="notes-box"><div class="notes-lbl">Notes for Day ${day.day}</div>
+      <textarea class="notes-input" placeholder="Paste your chart findings, assignment answers, trade plans..." rows="5" oninput="saveNote(${day.day},this.value)">${state['note_'+day.day]||''}</textarea></div>
+    </div>`;
+}
+
+function toggleTask(id){
+  state[id]=!state[id];
+  save();
+
+  // Update just the tapped task element — no full re-render
+  const taskEl=document.querySelector(`.task[data-id="${id}"]`);
+  if(taskEl){
+    taskEl.classList.toggle('done', state[id]);
+  }
+
+  // Update the day progress counter + bar in the back bar
+  const day=DAYS.find(d=>d.day===currentDayNum);
+  if(day){
+    const{done,total}=dp(day);
+    const pct=Math.round(done/total*100);
+    const color=pc(day.phase);
+    const num=document.getElementById('detail-prog-num');
+    const bar=document.getElementById('detail-prog-bar');
+    if(num) num.textContent=done+'/'+total;
+    if(bar) bar.style.width=pct+'%';
+  }
+
+  updateOverall();
+  // Silently refresh day list data without switching screens
+  renderDaysData();
+}
+
+function toggleAsgn(day){
+  state['asgn_'+day]=!state['asgn_'+day];
+  save();
+  const cb=document.querySelector('.asgn-checkbox');
+  const lbl=document.querySelector('.asgn-check-label');
+  if(cb) cb.classList.toggle('done', state['asgn_'+day]);
+  if(lbl) lbl.style.color=state['asgn_'+day]?'var(--accent)':'var(--muted)';
+}
+
+// Refresh day list data in background without re-rendering visible screen
+function renderDaysData(){
+  if(document.getElementById('screen-days').classList.contains('active')){
+    renderDays();
+  }
+}
+function saveNote(day,v){state['note_'+day]=v;save();}
+
+// Show install banner on iPhone after 3 seconds if not standalone
+function checkInstall(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone===true;
+  const dismissed=localStorage.getItem('banner_dismissed');
+  if(isIOS&&!isStandalone&&!dismissed){
+    setTimeout(()=>document.getElementById('install-banner').classList.add('show'),3000);
+  }
+}
+function closeBanner(){
+  document.getElementById('install-banner').classList.remove('show');
+  localStorage.setItem('banner_dismissed','1');
+}
+
+load();
+renderHome();
+checkInstall();
+</script>
+</body>
+</html>
